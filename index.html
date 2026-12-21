@@ -9,26 +9,27 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;
- --bg:light-dark(#8ec5ff,#0d1f45);--bg2:light-dark(#b5d9ff,#0a1836);
- --ink:light-dark(#0f2a55,#f2f7ff);--muted:light-dark(#2f5487,#a9bfe3);
+ --bg:light-dark(#e2bd85,#3a2614);--bg2:light-dark(#d3a86c,#2b1b0d);--tray:light-dark(#a8733f,#1c1108);
+ --ink:light-dark(#3a2412,#f7ecdd);--muted:light-dark(#6e4a26,#cdb497);
+ --grain:repeating-linear-gradient(92deg,rgba(120,70,20,.07) 0 2px,transparent 2px 13px,rgba(255,240,210,.09) 13px 15px,transparent 15px 31px,rgba(120,70,20,.05) 31px 32px,transparent 32px 47px),repeating-linear-gradient(88deg,transparent 0 60px,rgba(140,80,25,.06) 60px 64px,transparent 64px 140px);
  --frame:light-dark(#2f6fe0,#1a3f95);--sq:light-dark(#ffffff,#e4ecfa);--sqink:light-dark(#9fb2d6,#8c9fc4);
  --dl:#d3e5ff;--dlt:#1f4fd1;--tl:#5b8cff;--dw:#ffd1e3;--dwt:#a3195b;--tw:#ff4f8b;
  --tile:#fff6dc;--tileedge:#d9c38c;--tileink:#14204a;--new:#ffd23f;--newedge:#c9a000;
  --acc:#ffd23f;--acct:#14204a;--accd:#c9a000;--hl:#ff4f8b;
  --good:light-dark(#08703f,#7dffb0);--bad:light-dark(#b8183a,#ffb3c0);
- --panel:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.07));
- --line:light-dark(rgba(15,42,85,.14),rgba(255,255,255,.12));
+ --panel:light-dark(rgba(255,250,240,.55),rgba(255,255,255,.07));
+ --line:light-dark(rgba(58,36,18,.16),rgba(255,255,255,.12));
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(ellipse 90% 70% at 50% 35%,color-mix(in srgb,var(--bg),#fff 7%),var(--bg) 70%) fixed,var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(ellipse 90% 70% at 50% 35%,rgba(255,245,225,.18),rgba(60,30,5,.12) 90%) fixed,var(--grain),var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
 #app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);box-shadow:0 2px 12px rgba(0,0,0,.18);position:relative;z-index:2}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--grain),var(--bg2);box-shadow:0 2px 12px rgba(0,0,0,.18);position:relative;z-index:2}
 .logo{font:700 22px Fredoka,sans-serif;letter-spacing:.5px;flex:none}
 #scores{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
 .chip{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:var(--panel);flex:none;font-weight:800;font-size:14px;border:2px solid transparent;transition:border-color .2s}
@@ -63,7 +64,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);justify-items:cente
 #status .who{font:600 17px Fredoka,sans-serif;flex:none}
 #preview{flex:1;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
 #preview.good{color:var(--good)}#preview.bad{color:var(--bad)}
-#rack{display:flex;justify-content:center;gap:6px;padding:8px;border-radius:14px;background:linear-gradient(var(--bg2),color-mix(in srgb,var(--bg2),#000 18%));box-shadow:inset 0 3px 8px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.08);min-height:calc(min(13vw,56px) + 16px)}
+#rack{display:flex;justify-content:center;gap:6px;padding:8px;border-radius:14px;background:var(--grain),linear-gradient(var(--tray),color-mix(in srgb,var(--tray),#000 20%));box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.25);min-height:calc(min(13vw,56px) + 16px)}
 #rack .tile,#rack .slot{width:min(12.4vw,56px);height:min(12.4vw,56px);font-size:min(7vw,30px);flex:none}
 #rack .slot{border-radius:12%;background:var(--panel)}
 #rack .tile.sel{transform:translateY(-6px);background:var(--new);box-shadow:inset 0 -.12em 0 var(--newedge),0 6px 10px rgba(0,0,0,.35)}
@@ -91,7 +92,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);justify-items:cente
  #rack{flex-wrap:wrap}#rack .tile,#rack .slot{width:40px;height:40px;font-size:23px}
 }
 /* overlays */
-.ov{position:fixed;inset:0;z-index:20;display:none;overflow:auto;background:radial-gradient(ellipse 80% 50% at 50% 0,color-mix(in srgb,var(--bg),#fff 12%),transparent 70%),linear-gradient(rgba(255,255,255,.035) 2px,transparent 2px) 0 0/46px 46px,linear-gradient(90deg,rgba(255,255,255,.035) 2px,transparent 2px) 0 0/46px 46px,var(--bg);padding:max(20px,env(safe-area-inset-top)) 16px 24px}
+.ov{position:fixed;inset:0;z-index:20;display:none;overflow:auto;background:radial-gradient(ellipse 80% 50% at 50% 0,rgba(255,245,225,.22),transparent 70%),var(--grain),var(--bg);padding:max(20px,env(safe-area-inset-top)) 16px 24px}
 .ov.show{display:block}
 .card{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .hero{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px 0 4px}
