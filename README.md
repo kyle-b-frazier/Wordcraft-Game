@@ -13,3 +13,7 @@ A pass-and-play crossword tile game for 2–4 players on one phone or laptop.
 - Games save automatically in the browser; reopening offers Continue or New game.
 
 Word list: ENABLE (public domain), 172,000+ words.
+
+## Spin & Solve
+
+A second pass-and-play game lives in `spin/`: spin a prize wheel, call letters, buy vowels and solve hidden phrases. 2–4 players, 3–5 rounds, 456 puzzles across 17 categories, shake to spin, saved games and score history. On GitHub Pages it's at `/Wordcraft-Game/spin/`.
