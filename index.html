@@ -280,10 +280,10 @@ function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)ret
 /* ---------- title music (made in the browser, no files) ---------- */
 const Music={
  on:(()=>{try{return localStorage.getItem('wordcraft.music')!=='off'}catch(e){return true}})(),
- timer:null,step:0,next:0,bus:null,noise:null,
+ timer:null,step:0,next:0,bus:null,noise:null,unlocked:false,
  ctx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();return ac},
  want(){return this.on&&$('setup').classList.contains('show')},
- update(){const b=$('musicBtn');if(b)b.innerHTML=(this.on?'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music on':'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>Music off');this.want()?this.start():this.stop()},
+ update(){const b=$('musicBtn');if(b)b.innerHTML=(this.on?'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music on':'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>Music off');this.want()?(this.unlocked&&this.start()):this.stop()},
  start(){if(this.timer)return;try{const c=this.ctx();if(c.state!=='running')c.resume();
   this.bus=c.createGain();this.bus.gain.value=0;this.bus.gain.linearRampToValueAtTime(.5,c.currentTime+.6);this.bus.connect(c.destination);
   if(!this.noise){const n=c.createBuffer(1,c.sampleRate*.05,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n}
@@ -292,24 +292,33 @@ const Music={
  note(m,t,d,type,v){const c=ac,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(this.bus);o.start(t);o.stop(t+d+.02)},
  hat(t,v){const c=ac,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f).connect(g).connect(this.bus);s.start(t)},
  kick(t){const c=ac,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(this.bus);o.start(t);o.stop(t+.2)},
- // bouncy I–V–vi–IV loop in C, two phrases
- MEL:[[72,-1,76,79,-1,76,74,72],[71,-1,74,79,-1,74,72,71],[72,-1,76,81,-1,79,76,-1],[77,76,74,-1,72,-1,74,-1],
-      [76,-1,79,84,-1,83,79,76],[74,-1,79,83,-1,81,79,74],[76,-1,81,84,-1,81,79,76],[77,-1,81,79,77,76,74,71]],
- ROOT:[48,43,45,41],
- CH:[[60,64,67],[59,62,67],[60,64,69],[60,65,69]],
- tick(){const c=ac,e=60/138/2;
-  while(this.next<c.currentTime+.25){const t=this.next,s=this.step,bar=Math.floor(s/8)%8,b8=s%8,ch=bar%4;
-   const m=this.MEL[bar][b8];if(m>0){this.note(m,t,e*1.6,'square',.045);this.note(m+12,t,e*.9,'sine',.02)}
-   if(b8%2===0)this.note(this.ROOT[ch]+(b8%4?12:0),t,e*1.8,'triangle',.22);
-   if(b8===2||b8===6)this.CH[ch].forEach(n=>this.note(n,t,e*.9,'triangle',.035));
-   if(b8===0||b8===4)this.kick(t);
-   this.hat(t,b8%2?.05:.025);
+ // swingy marimba tune in F: F – Dm – Bb – C, call and answer over 8 bars
+ MEL:[[72,-1,69,72,77,-1,76,74],[74,-1,77,74,69,-1,-1,-1],[70,74,77,-1,79,77,74,-1],[76,-1,72,-1,79,-1,-1,-1],
+      [81,-1,79,77,76,77,79,-1],[77,-1,74,-1,69,72,74,-1],[74,-1,77,79,81,-1,79,77],[76,-1,79,-1,77,-1,-1,-1]],
+ ROOT:[41,38,46,48],
+ WALK:[0,7,12,7],
+ CH:[[65,69,72],[65,69,74],[65,70,74],[64,67,72]],
+ mallet(m,t,v){this.note(m,t,.32,'sine',v);this.note(m+24,t,.06,'sine',v*.25)},
+ clap(t){const c=ac,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;f.type='bandpass';f.frequency.value=1600;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);s.connect(f).connect(g).connect(this.bus);s.start(t)},
+ tick(){const c=ac,e=60/112/2;
+  while(this.next<c.currentTime+.25){const s=this.step,bar=Math.floor(s/8)%8,b8=s%8,ch=bar%4,t=this.next+(b8%2?e*.3:0);
+   const m=this.MEL[bar][b8];if(m>0)this.mallet(m,t,.13);
+   if(b8%2===0)this.note(this.ROOT[ch]+this.WALK[b8/2],t,e*1.7,'triangle',.24);
+   if(b8%2===1&&b8!==7)this.CH[ch].forEach(n=>this.note(n,t,e*.7,'triangle',.022));
+   if(b8===2||b8===6)this.clap(t);
+   if(b8===0)this.kick(t);
+   this.hat(t,b8%2?.045:.02);
    this.next+=e;this.step=(s+1)%64}}
 };
-$('musicBtn').onclick=()=>{Music.on=!Music.on;try{localStorage.setItem('wordcraft.music',Music.on?'on':'off')}catch(e){}Music.update()};
+$('musicBtn').onclick=()=>{if(Music.on&&Date.now()-(Music.fresh||0)<800)return; // first tap just started it
+ Music.on=!Music.on;Music.unlocked=true;try{localStorage.setItem('wordcraft.music',Music.on?'on':'off')}catch(e){}Music.update()};
 $('rulesBtn2').onclick=()=>rulesDlg();
 // browsers only allow sound after a tap: start the tune on the first one
-['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#musicBtn'))return;try{if(ac&&ac.state!=='running')ac.resume()}catch(err){}if(Music.want()&&!Music.timer)Music.start()},true));
+function unlockAudio(){
+ try{const c=Music.ctx();if(c.state!=='running')c.resume();const b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0)}catch(err){}
+ if(!Music.unlocked){Music.unlocked=true;if(Music.want()&&!Music.timer){Music.start();Music.fresh=Date.now()}}
+}
+['touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,true));
 
 /* ---------- game setup ---------- */
 function newBag(){let id=0;const b=[];for(const ch in LET)for(let i=0;i<LET[ch][0];i++)b.push({id:id++,ch,bl:false});for(let i=0;i<BLANKS;i++)b.push({id:id++,ch:'',bl:true});return shuffle(b)}
